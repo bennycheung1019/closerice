@@ -1,10 +1,11 @@
-// Run after bundling the Worker to /private/tmp/closerice-restaurant-test-bundle.
+// Run against a Wrangler dry-run bundle; set CLOSERICE_TEST_BUNDLE to its directory.
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { Miniflare } from 'miniflare';
+const bundleDir = process.env.CLOSERICE_TEST_BUNDLE ?? '/private/tmp/closerice-restaurant-test-bundle';
 const options = {
-  modules: true, modulesRoot: '/private/tmp/closerice-restaurant-test-bundle', scriptPath: '/private/tmp/closerice-restaurant-test-bundle/index.js',
+  modules: true, modulesRoot: bundleDir, scriptPath: `${bundleDir}/index.js`,
   compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'],
   d1Databases: ['DB'],
   bindings: { RESTAURANT_ENRICHMENT_TOKEN_HASH: createHash('sha256').update('test-only-service-token').digest('base64url'), RESTAURANT_ENRICHMENT_COLLECTION_IDS: 'home', RESTAURANT_ENRICHMENT_EXCLUDED_IDS: ' branch-excluded ' },
@@ -128,6 +129,36 @@ try {
   assert.equal((await noop.json()).changed,false);
   await db.prepare("UPDATE restaurant_branches SET manual_lock=1 WHERE id='branch-home'").run();
   assert.equal((await call('enrichment/restaurants/branch-home/district',service,{...districtPayload,expectedVersion:corrected.version,district:'mong_kok'})).status,409);
+  // Member-facing correction changes the existing branch, not the review identity.
+  const identityPath = 'restaurants/branch-home/identity';
+  const peekIdentity = await call(identityPath, createHeaders);
+  assert.equal(peekIdentity.status, 200);
+  const preview = await peekIdentity.json();
+  const patchIdentity = { expectedVersion: preview.version, expectedReviewCount: preview.reviewCount, name: '分店正名', district: 'central' };
+  assert(preview.reviewCount >= 2);
+  assert.equal((await call(identityPath, {...createHeaders, ...session('test-viewer')}, patchIdentity)).status, 403);
+  assert.equal((await call(identityPath, {...createHeaders, Origin:'https://evil.example'}, patchIdentity)).status, 403);
+  assert.equal((await call('restaurants/branch-work/identity', createHeaders, patchIdentity)).status, 404);
+  assert.equal((await call(identityPath, createHeaders, {...patchIdentity, expectedReviewCount:preview.reviewCount-1})).status, 409);
+  assert.equal((await call(identityPath, createHeaders, {...patchIdentity, name:preview.name})).status, 409);
+  assert.equal((await call(identityPath, createHeaders, {...patchIdentity, district:'unknown'})).status, 400);
+  assert.equal((await call(identityPath, createHeaders, {...patchIdentity, openriceUrl:''})).status, 400);
+  const good = await call(identityPath, createHeaders, patchIdentity);
+  assert.equal(good.status, 200);
+  assert.deepEqual(await good.json(), {changed:true,updatedReviews:preview.reviewCount});
+  const fixed = await (await call(identityPath, createHeaders)).json();
+  assert.deepEqual(fixed, {...preview, name:patchIdentity.name, district:patchIdentity.district, version:preview.version+1});
+  const branch = (await (await call('restaurants/branch-home', createHeaders)).json()).restaurant;
+  assert.equal(branch.openriceUrl,openriceUrl);
+  assert.equal(branch.foodpandaUrl,foodpandaUrl);
+  assert.equal((await db.prepare("SELECT count(*) n FROM reviews WHERE restaurant_id='branch-home' AND restaurant=? AND district=?").bind(patchIdentity.name,patchIdentity.district).first()).n,preview.reviewCount);
+  assert.equal((await db.prepare("SELECT count(*) n FROM photos WHERE id='district-photo' AND review_id='review-branch-home'").first()).n,1);
+  assert.equal((await db.prepare("SELECT count(*) n FROM admin_audit WHERE action='restaurant.identity.update'").first()).n,1);
+  assert.equal((await db.prepare("SELECT name FROM restaurant_branches WHERE id='branch-work'").first()).name,'測試餐廳');
+  assert.equal((await call(identityPath, createHeaders, patchIdentity)).status,409);
+  const unchanged = await call(identityPath,createHeaders,{...patchIdentity,expectedVersion:fixed.version});
+  assert.deepEqual(await unchanged.json(), {changed:false,updatedReviews:0});
+  assert.equal((await db.prepare("SELECT count(*) n FROM admin_audit WHERE action='restaurant.identity.update'").first()).n,1);
   await mf.setOptions({ ...options, bindings:{} });
   assert.equal((await call('enrichment/restaurants',service)).status,403);
   console.log('API passed: authentication, group scopes, private data isolation, validation, stale writers, manual protection, audit, service disabled by default.');
