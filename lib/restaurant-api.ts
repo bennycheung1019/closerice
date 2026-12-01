@@ -5,7 +5,7 @@ import { restaurantBranches } from "../db/schema";
 import { getCollectionAccess, getSessionUser, isSiteAdmin, tokenHash } from "./auth";
 import { districtNames } from "./districts";
 import type { RestaurantProfile } from "./restaurant-profile";
-import { restaurantDetailsInput, restaurantDistrictInput } from "./restaurant-profile-input";
+import { restaurantDetailsInput, restaurantDistrictInput, restaurantIdentityInput } from "./restaurant-profile-input";
 import { errorResponse, serverError } from "./reviews";
 
 export async function ensureRestaurantBranch(collectionId: string, name: string, district: string | null): Promise<string> {
@@ -100,6 +100,49 @@ export async function handleRestaurantApi(request: Request, path: string): Promi
         service?.collections ? sql`${restaurantBranches.collectionId} IN (${sql.join(service.collections.map((id) => sql`${id}`), sql`, `)})` : undefined,
       )).orderBy(restaurantBranches.id).limit(limit + 1);
       return json({ restaurants: rows.slice(0, limit), nextCursor: rows.length > limit ? rows[limit - 1].id : null });
+    }
+    const identityMatch = /^\/api\/restaurants\/([^/]+)\/identity$/.exec(path);
+    if (identityMatch) {
+      if (request.method !== "GET" && request.method !== "PATCH") return errorResponse("不支援此操作。", 405);
+      if (enrichment || !collectionId) return errorResponse("找不到餐廳。", 404);
+      if (request.method === "PATCH" && request.headers.get("Origin") !== "https://bunbun.space") {
+        return errorResponse("請從 Closerice 編輯分店。", 403);
+      }
+      const row = await env.DB!.prepare(`SELECT id,name,district,version,
+        (SELECT count(*) FROM reviews r WHERE r.restaurant_id=b.id AND r.collection_id=b.collection_id) AS reviewCount
+        FROM restaurant_branches b WHERE id=? AND collection_id=?`)
+        .bind(identityMatch[1], collectionId).first<{ id: string; name: string; district: string; version: number; reviewCount: number }>();
+      if (!row) return errorResponse("找不到餐廳。", 404);
+      if (request.method === "GET") return json(row);
+      const parsed = restaurantIdentityInput.safeParse(await readBody(request));
+      if (!parsed.success) return errorResponse(parsed.error.issues[0]?.message ?? "請檢查分店資料。", 400);
+      const { name, district, expectedVersion, expectedReviewCount } = parsed.data;
+      const conflict = () => errorResponse("分店或用餐紀錄已更新，或同名同區分店已存在。未有改動，請關閉後重新開啟核對。", 409);
+      if (row.version !== expectedVersion || row.reviewCount !== expectedReviewCount) return conflict();
+      if (row.name === name && row.district === district) return json({ updatedReviews: 0, changed: false });
+      const auditId = crypto.randomUUID();
+      const now = new Date().toISOString();
+      const actor = (access as { user: { id: string } }).user.id;
+      // A unique audit row is the guard for both writes. D1 commits the batch atomically.
+      // Update the branch before the meals so the legacy trigger keeps their existing branch ID.
+      const result = await env.DB!.batch([
+        env.DB!.prepare(`INSERT INTO admin_audit (id,actor_user_id,action,target_type,target_id,before_json,after_json,created_at)
+          SELECT ?,?,?,?,?,?,?,? FROM restaurant_branches b
+          WHERE b.id=? AND b.collection_id=? AND b.version=?
+            AND (SELECT count(*) FROM reviews r WHERE r.restaurant_id=b.id AND r.collection_id=b.collection_id)=?
+            AND NOT EXISTS (SELECT 1 FROM restaurant_branches c WHERE c.collection_id=b.collection_id AND c.name=? AND c.district=? AND c.id<>b.id)`)
+          .bind(auditId, actor, "restaurant.identity.update", "restaurant", row.id,
+            JSON.stringify(row), JSON.stringify({ ...row, name, district, version: row.version + 1 }), now,
+            row.id, collectionId, expectedVersion, expectedReviewCount, name, district),
+        env.DB!.prepare(`UPDATE restaurant_branches SET name=?,district=?,updated_at=?,manual_lock=1,version=version+1
+          WHERE id=? AND collection_id=? AND EXISTS (SELECT 1 FROM admin_audit WHERE id=?)`)
+          .bind(name, district, now, row.id, collectionId, auditId),
+        env.DB!.prepare(`UPDATE reviews SET restaurant=?,district=?,updated_at=?
+          WHERE restaurant_id=? AND collection_id=? AND EXISTS (SELECT 1 FROM admin_audit WHERE id=?)`)
+          .bind(name, district, now, row.id, collectionId, auditId),
+      ]);
+      if (!result[0].meta.changes) return conflict();
+      return json({ changed: true, updatedReviews: result[2].meta.changes });
     }
     const districtMatch = /^\/api\/enrichment\/restaurants\/([^/]+)\/district$/.exec(path);
     if (districtMatch) {
