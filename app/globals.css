@@ -180,7 +180,6 @@ body{background-color:var(--cream);background-image:linear-gradient(#faf9f5b3,#f
 /* Leave the quiet pattern around content, with plain cream behind page text. */
 :is(.intro,.mobile-page-head,.compact-toolbar,.settings-intro,.admin-heading,.ai-intro){background:var(--cream);box-shadow:0 0 0 100vmax var(--cream);clip-path:inset(-4px -100vmax)}
 
-.restaurant-identity-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
-.restaurant-identity-edit { white-space: nowrap; }
+.restaurant-profile-fields{border:0;margin:0;padding:0;min-width:0}.restaurant-profile-impact{padding:10px 12px;border-radius:10px;background:#edf4e2;color:var(--forest);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .restaurant-detail-actions { flex-wrap: wrap; }
 .restaurant-detail-actions .restaurant-profile-info { flex-wrap: wrap; }

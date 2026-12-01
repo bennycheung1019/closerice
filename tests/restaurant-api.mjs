@@ -142,7 +142,7 @@ try {
   assert.equal((await call(identityPath, createHeaders, {...patchIdentity, expectedReviewCount:preview.reviewCount-1})).status, 409);
   assert.equal((await call(identityPath, createHeaders, {...patchIdentity, name:preview.name})).status, 409);
   assert.equal((await call(identityPath, createHeaders, {...patchIdentity, district:'unknown'})).status, 400);
-  assert.equal((await call(identityPath, createHeaders, {...patchIdentity, openriceUrl:''})).status, 400);
+  assert.equal((await call(identityPath, createHeaders, {...patchIdentity, openriceUrl:'https://example.invalid/restaurant'})).status, 400);
   const good = await call(identityPath, createHeaders, patchIdentity);
   assert.equal(good.status, 200);
   assert.deepEqual(await good.json(), {changed:true,updatedReviews:preview.reviewCount});
@@ -159,6 +159,65 @@ try {
   const unchanged = await call(identityPath,createHeaders,{...patchIdentity,expectedVersion:fixed.version});
   assert.deepEqual(await unchanged.json(), {changed:false,updatedReviews:0});
   assert.equal((await db.prepare("SELECT count(*) n FROM admin_audit WHERE action='restaurant.identity.update'").first()).n,1);
+  // The pencil's unified form uses one guarded transaction for identity + links.
+  const readBranch = async () => (await (await call(identityPath,createHeaders)).json());
+  const rawBranch = () => db.prepare("SELECT * FROM restaurant_branches WHERE id='branch-home'").first();
+  const auditCount = async () => (await db.prepare('SELECT count(*) n FROM admin_audit').first()).n;
+  const mealsBefore = (await db.prepare("SELECT * FROM reviews WHERE restaurant_id='branch-home' ORDER BY id").all()).results;
+  const opinionsBefore = (await db.prepare('SELECT * FROM review_opinions ORDER BY id').all()).results;
+  const photosBefore = (await db.prepare('SELECT * FROM photos ORDER BY id').all()).results;
+  const nextOpenrice = 'https://www.openrice.com/en/hongkong/r-test-restaurant-r12345';
+  let saved = await readBranch();
+  const identityBody = (changes={}) => ({name:saved.name,district:saved.district,expectedVersion:saved.version,expectedReviewCount:saved.reviewCount,...changes});
+  const beforeLinkMeals = (await db.prepare("SELECT * FROM reviews WHERE restaurant_id='branch-home' ORDER BY id").all()).results;
+  assert.equal((await call(identityPath,createHeaders,identityBody({openriceUrl:nextOpenrice}))).status,200);
+  saved = await readBranch();
+  assert.equal(saved.openriceUrl,nextOpenrice);
+  assert.equal(saved.foodpandaUrl,foodpandaUrl,'omitted Foodpanda URL is preserved');
+  assert.deepEqual((await db.prepare("SELECT * FROM reviews WHERE restaurant_id='branch-home' ORDER BY id").all()).results,beforeLinkMeals,'link-only save leaves meals and timestamps untouched');
+  const unchangedVersion = saved.version;
+  const unchangedAudit = await auditCount();
+  assert.deepEqual(await (await call(identityPath,createHeaders,identityBody())).json(),{changed:false,updatedReviews:0});
+  assert.equal((await readBranch()).version,unchangedVersion);
+  assert.equal(await auditCount(),unchangedAudit);
+  const beforeFailed = await rawBranch();
+  for (const body of [
+    identityBody({name:'invalid combined',openriceUrl:nextOpenrice+'?tracking=1'}),
+    identityBody({name:'invalid combined',foodpandaUrl:'https://example.invalid/foodpanda'}),
+    identityBody({name:'測試餐廳',district:'central',openriceUrl}),
+    identityBody({name:'stale version',expectedVersion:saved.version-1,openriceUrl}),
+    identityBody({name:'stale meal count',expectedReviewCount:saved.reviewCount+1,openriceUrl}),
+  ]) {
+    const failure = await call(identityPath,createHeaders,body);
+    assert([400,409].includes(failure.status));
+    assert.deepEqual(await rawBranch(),beforeFailed,'rejected combined edit must leave every profile column unchanged');
+    assert.equal(await auditCount(),unchangedAudit);
+  }
+  // A failure after the branch update must roll back the entire D1 transaction.
+  await db.prepare("CREATE TRIGGER test_reject_meal_update BEFORE UPDATE OF restaurant ON reviews WHEN NEW.restaurant='rollback test' BEGIN SELECT RAISE(ABORT,'synthetic rollback test'); END").run();
+  assert.equal((await call(identityPath,createHeaders,identityBody({name:'rollback test',openriceUrl}))).status,500);
+  assert.deepEqual(await rawBranch(),beforeFailed);
+  assert.equal(await auditCount(),unchangedAudit);
+  await db.prepare('DROP TRIGGER test_reject_meal_update').run();
+  const combined = await call(identityPath,createHeaders,identityBody({name:'一併更新分店',district:'tsim_sha_tsui',openriceUrl,foodpandaUrl:''}));
+  assert.equal(combined.status,200);
+  assert.deepEqual(await combined.json(),{changed:true,updatedReviews:saved.reviewCount});
+  saved=await readBranch();
+  assert.equal(saved.id,'branch-home');
+  assert.equal(saved.name,'一併更新分店');
+  assert.equal(saved.district,'tsim_sha_tsui');
+  assert.equal(saved.openriceUrl,openriceUrl);
+  assert.equal(saved.foodpandaUrl,'','only an explicit empty URL clears the saved link');
+  assert.equal(saved.version,unchangedVersion+1);
+  assert.equal(await auditCount(),unchangedAudit+1);
+  const finalMeals=(await db.prepare("SELECT * FROM reviews WHERE restaurant_id='branch-home' ORDER BY id").all()).results;
+  assert.equal(finalMeals.length,mealsBefore.length);
+  const stableMeal = ({restaurant,district,updated_at,...rest})=>rest;
+  assert.deepEqual(finalMeals.map(stableMeal),mealsBefore.map(stableMeal),'preserve meal IDs, author, content, amount and branch association');
+  assert(finalMeals.every(meal=>meal.restaurant===saved.name && meal.district===saved.district));
+  assert.deepEqual((await db.prepare('SELECT * FROM review_opinions ORDER BY id').all()).results,opinionsBefore);
+  assert.deepEqual((await db.prepare('SELECT * FROM photos ORDER BY id').all()).results,photosBefore);
+  console.log('Unified editor passed: link-only, identity-only, combined, no-op, preserved IDs/content/photos/URLs, validation, collision, stale count/version, atomic rollback.');
   await mf.setOptions({ ...options, bindings:{} });
   assert.equal((await call('enrichment/restaurants',service)).status,403);
   console.log('API passed: authentication, group scopes, private data isolation, validation, stale writers, manual protection, audit, service disabled by default.');

@@ -108,38 +108,45 @@ export async function handleRestaurantApi(request: Request, path: string): Promi
       if (request.method === "PATCH" && request.headers.get("Origin") !== "https://bunbun.space") {
         return errorResponse("請從 Closerice 編輯分店。", 403);
       }
-      const row = await env.DB!.prepare(`SELECT id,name,district,version,
+      const row = await env.DB!.prepare(`SELECT id,name,district,version,openrice_url AS openriceUrl,foodpanda_url AS foodpandaUrl,review_state AS reviewState,
         (SELECT count(*) FROM reviews r WHERE r.restaurant_id=b.id AND r.collection_id=b.collection_id) AS reviewCount
         FROM restaurant_branches b WHERE id=? AND collection_id=?`)
-        .bind(identityMatch[1], collectionId).first<{ id: string; name: string; district: string; version: number; reviewCount: number }>();
+        .bind(identityMatch[1], collectionId).first<Pick<RestaurantProfile, "id" | "name" | "district" | "version" | "openriceUrl" | "foodpandaUrl" | "reviewState"> & { reviewCount: number }>();
       if (!row) return errorResponse("找不到餐廳。", 404);
       if (request.method === "GET") return json(row);
       const parsed = restaurantIdentityInput.safeParse(await readBody(request));
       if (!parsed.success) return errorResponse(parsed.error.issues[0]?.message ?? "請檢查分店資料。", 400);
-      const { name, district, expectedVersion, expectedReviewCount } = parsed.data;
+      const { name, district, expectedVersion, expectedReviewCount, ...links } = parsed.data;
       const conflict = () => errorResponse("分店或用餐紀錄已更新，或同名同區分店已存在。未有改動，請關閉後重新開啟核對。", 409);
       if (row.version !== expectedVersion || row.reviewCount !== expectedReviewCount) return conflict();
-      if (row.name === name && row.district === district) return json({ updatedReviews: 0, changed: false });
+      const openriceUrl = links.openriceUrl ?? row.openriceUrl;
+      const foodpandaUrl = links.foodpandaUrl ?? row.foodpandaUrl;
+      const identityChanged = row.name !== name || row.district !== district;
+      const linksChanged = row.openriceUrl !== openriceUrl || row.foodpandaUrl !== foodpandaUrl;
+      if (!identityChanged && !linksChanged) return json({ updatedReviews: 0, changed: false });
+      const reviewState = linksChanged ? (openriceUrl || foodpandaUrl ? "verified" : "pending") : row.reviewState;
       const auditId = crypto.randomUUID();
       const now = new Date().toISOString();
       const actor = (access as { user: { id: string } }).user.id;
       // A unique audit row is the guard for both writes. D1 commits the batch atomically.
-      // Update the branch before the meals so the legacy trigger keeps their existing branch ID.
+      // Identity and edited links commit together. Update the branch before the meals
+      // so the legacy trigger keeps their existing branch ID; link-only edits leave meals untouched.
       const result = await env.DB!.batch([
         env.DB!.prepare(`INSERT INTO admin_audit (id,actor_user_id,action,target_type,target_id,before_json,after_json,created_at)
           SELECT ?,?,?,?,?,?,?,? FROM restaurant_branches b
           WHERE b.id=? AND b.collection_id=? AND b.version=?
             AND (SELECT count(*) FROM reviews r WHERE r.restaurant_id=b.id AND r.collection_id=b.collection_id)=?
             AND NOT EXISTS (SELECT 1 FROM restaurant_branches c WHERE c.collection_id=b.collection_id AND c.name=? AND c.district=? AND c.id<>b.id)`)
-          .bind(auditId, actor, "restaurant.identity.update", "restaurant", row.id,
-            JSON.stringify(row), JSON.stringify({ ...row, name, district, version: row.version + 1 }), now,
+          .bind(auditId, actor, identityChanged ? "restaurant.identity.update" : "restaurant.update", "restaurant", row.id,
+            JSON.stringify(row), JSON.stringify({ ...row, name, district, openriceUrl, foodpandaUrl, reviewState, version: row.version + 1 }), now,
             row.id, collectionId, expectedVersion, expectedReviewCount, name, district),
-        env.DB!.prepare(`UPDATE restaurant_branches SET name=?,district=?,updated_at=?,manual_lock=1,version=version+1
+        env.DB!.prepare(`UPDATE restaurant_branches SET name=?,district=?,openrice_url=?,foodpanda_url=?,review_state=?,
+          checked_at=CASE WHEN ? THEN ? ELSE checked_at END,updated_at=?,manual_lock=1,version=version+1
           WHERE id=? AND collection_id=? AND EXISTS (SELECT 1 FROM admin_audit WHERE id=?)`)
-          .bind(name, district, now, row.id, collectionId, auditId),
+          .bind(name, district, openriceUrl, foodpandaUrl, reviewState, linksChanged ? 1 : 0, now, now, row.id, collectionId, auditId),
         env.DB!.prepare(`UPDATE reviews SET restaurant=?,district=?,updated_at=?
-          WHERE restaurant_id=? AND collection_id=? AND EXISTS (SELECT 1 FROM admin_audit WHERE id=?)`)
-          .bind(name, district, now, row.id, collectionId, auditId),
+          WHERE restaurant_id=? AND collection_id=? AND ? AND EXISTS (SELECT 1 FROM admin_audit WHERE id=?)`)
+          .bind(name, district, now, row.id, collectionId, identityChanged ? 1 : 0, auditId),
       ]);
       if (!result[0].meta.changes) return conflict();
       return json({ changed: true, updatedReviews: result[2].meta.changes });
