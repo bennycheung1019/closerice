@@ -179,3 +179,8 @@ body{background-color:var(--cream);background-image:linear-gradient(#faf9f5b3,#f
 :is(.topbar,.settings-topbar,.admin-top),.review-app .topbar{background:var(--cream);box-shadow:0 0 0 100vmax var(--cream);clip-path:inset(0 -100vmax)}
 /* Leave the quiet pattern around content, with plain cream behind page text. */
 :is(.intro,.mobile-page-head,.compact-toolbar,.settings-intro,.admin-heading,.ai-intro){background:var(--cream);box-shadow:0 0 0 100vmax var(--cream);clip-path:inset(-4px -100vmax)}
+
+.restaurant-identity-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
+.restaurant-identity-edit { white-space: nowrap; }
+.restaurant-detail-actions { flex-wrap: wrap; }
+.restaurant-detail-actions .restaurant-profile-info { flex-wrap: wrap; }
