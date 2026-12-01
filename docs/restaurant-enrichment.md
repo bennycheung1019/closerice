@@ -65,3 +65,15 @@ not change the nine existing links or the currently disputed 香港站 district.
 For an approved release: obtain a fresh complete D1 backup and test its restore; apply 0010, 0011 and 0012; coordinate the matching Worker and GitHub Pages frontend publication while retaining exact exclusion; then re-read profiles and save reviewed source-link proposals with their current versions. Older profile-edit requests use an intentionally removed address/cover shape, so coordinate that rollout. The release is published only after these checks pass. The earlier three FEHD source changes and exact test exclusion were approved/saved/deployed before the later hold.
 
 Checks passed: TypeScript, URL/provider validation, disposable API checks, migrations/foreign keys and review-photo preservation, scoped backup restore, Worker dry-run, frontend build, and both icon/link views at 390px with no horizontal overflow. Official icon provenance: public/platforms/SOURCES.json.
+
+
+### Member branch correction
+
+「編輯分店」 is separate from the link editor, the single-meal editor, and 「再記一餐」.
+An owner or editor can correct the name and district for the current branch.
+The form reads the current linked-meal count and version before saving.
+The Worker atomically verifies both and updates that branch and its linked
+meals, retaining branch ID, source URLs, opinions and photos. An exact
+same-name/district collision is refused, never merged. A member correction
+protects the branch from automated overwrite. No schema migration is required.
+Deploy the compatible Worker before publishing the frontend.
