@@ -16,6 +16,8 @@ export const restaurantIdentityInput = z.object({
   expectedReviewCount: z.number().int().nonnegative(),
   name: z.string().trim().min(1, "請輸入餐廳名稱。").max(120),
   district: z.enum(districtValues),
+  openriceUrl: restaurantDetailsInput.shape.openriceUrl,
+  foodpandaUrl: restaurantDetailsInput.shape.foodpandaUrl,
 }).strict();
 
 // District changes are a separate admin operation so ordinary link edits cannot
