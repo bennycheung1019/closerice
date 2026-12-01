@@ -11,6 +11,13 @@ export const restaurantDetailsInput = z.object({
   reviewNotes: z.string().trim().max(1000).optional(),
 }).strict();
 
+export const restaurantIdentityInput = z.object({
+  expectedVersion: z.number().int().min(1),
+  expectedReviewCount: z.number().int().nonnegative(),
+  name: z.string().trim().min(1, "請輸入餐廳名稱。").max(120),
+  district: z.enum(districtValues),
+}).strict();
+
 // District changes are a separate admin operation so ordinary link edits cannot
 // silently move a branch and its existing reviews to another district.
 export const restaurantDistrictInput = z.object({
