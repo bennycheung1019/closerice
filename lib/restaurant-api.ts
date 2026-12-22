@@ -116,12 +116,13 @@ export async function handleRestaurantApi(request: Request, path: string): Promi
       if (request.method === "GET") return json(row);
       const parsed = restaurantIdentityInput.safeParse(await readBody(request));
       if (!parsed.success) return errorResponse(parsed.error.issues[0]?.message ?? "請檢查分店資料。", 400);
-      const { name, district, expectedVersion, expectedReviewCount, ...links } = parsed.data;
+      const { name, district = row.district, expectedVersion, expectedReviewCount, ...links } = parsed.data;
       const conflict = () => errorResponse("分店或用餐紀錄已更新，或同名同區分店已存在。未有改動，請關閉後重新開啟核對。", 409);
       if (row.version !== expectedVersion || row.reviewCount !== expectedReviewCount) return conflict();
       const openriceUrl = links.openriceUrl ?? row.openriceUrl;
       const foodpandaUrl = links.foodpandaUrl ?? row.foodpandaUrl;
-      const identityChanged = row.name !== name || row.district !== district;
+      const districtChanged = row.district !== district;
+      const identityChanged = row.name !== name || districtChanged;
       const linksChanged = row.openriceUrl !== openriceUrl || row.foodpandaUrl !== foodpandaUrl;
       if (!identityChanged && !linksChanged) return json({ updatedReviews: 0, changed: false });
       const reviewState = linksChanged ? (openriceUrl || foodpandaUrl ? "verified" : "pending") : row.reviewState;
@@ -144,9 +145,9 @@ export async function handleRestaurantApi(request: Request, path: string): Promi
           checked_at=CASE WHEN ? THEN ? ELSE checked_at END,updated_at=?,manual_lock=1,version=version+1
           WHERE id=? AND collection_id=? AND EXISTS (SELECT 1 FROM admin_audit WHERE id=?)`)
           .bind(name, district, openriceUrl, foodpandaUrl, reviewState, linksChanged ? 1 : 0, now, now, row.id, collectionId, auditId),
-        env.DB!.prepare(`UPDATE reviews SET restaurant=?,district=?,updated_at=?
+        env.DB!.prepare(`UPDATE reviews SET restaurant=?,district=CASE WHEN ? THEN ? ELSE district END,updated_at=?
           WHERE restaurant_id=? AND collection_id=? AND ? AND EXISTS (SELECT 1 FROM admin_audit WHERE id=?)`)
-          .bind(name, district, now, row.id, collectionId, identityChanged ? 1 : 0, auditId),
+          .bind(name, districtChanged ? 1 : 0, district, now, row.id, collectionId, identityChanged ? 1 : 0, auditId),
       ]);
       if (!result[0].meta.changes) return conflict();
       return json({ changed: true, updatedReviews: result[2].meta.changes });

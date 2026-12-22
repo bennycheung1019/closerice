@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMobile } from "../hooks/use-mobile";
 import { useEffect, useState } from "react";
 import { collectionFetch, responseJson } from "../lib/client-api";
 import { apiUrl, pageAsset } from "../lib/client-urls";
@@ -13,6 +14,7 @@ type Session = { user: { id: string; email: string; name: string; googleName: st
 const settingsPage = typeof window !== "undefined" && /^\/closerice\/settings(?:\/|\/index\.html)?$/.test(window.location.pathname);
 
 export default function CollectionApp() {
+  const mobile = useIsMobile(700);
   const [session, setSession] = useState<Session | null>(null);
   const [selectedId, setSelectedId] = useState("");
   const [tagData, setTagData] = useState<{ collectionId: string; tags: CollectionTag[] }>({ collectionId: "", tags: [] });
@@ -113,13 +115,13 @@ export default function CollectionApp() {
   }
 
   if (loading) return <AppLoadingScreen />;
-  if (!session) return <main className="shell account-page"><div className="login-card"><div className="brand"><img className="brand-logo" src={pageAsset("brand-logo.png?v=3")} alt="Closerice" /></div><h1>一齊記低每一餐。</h1><p>Closerice 是與家人、朋友和同事分享食評的筆記。建立不同群組，記錄餐廳、食物、評分和相片，並由群組擁有人決定誰可以查看或編輯。</p><a className="button primary" href={apiUrl("/api/auth/google/start")}>使用 Google 登入</a>{typeof window !== "undefined" && sessionStorage.getItem("closerice_invite") && <p className="hint">登入後會自動加入受邀群組。</p>}{error && <p className="notice error" role="alert">{error}</p>}<nav className="legal-links" aria-label="網站資料"><a href="/closerice/privacy.html">私隱政策</a><a href="/closerice/terms.html">使用條款</a></nav></div></main>;
+  if (!session) return <main className="shell account-page"><div className="login-card welcome"><img className="welcome-art" src={pageAsset(mobile ? "shared-table.webp" : "rice-friends.svg")} alt="" /><div className="welcome-copy"><div className="brand"><img className="brand-logo" src={pageAsset("brand-logo.png?v=3")} alt="Closerice" /></div><h1>記低呢餐，<br/>為咗下餐。</h1>{mobile ? <p>同屋企人、同事一齊寫食評，<br/>下次就知邊間好食、叫咩餸。</p> : <p>同屋企人、同事各自開本食評簿。邊間分店、邊道菜、邊個話好食，下次一搵就知。</p>}<a className="button primary" href={apiUrl("/api/auth/google/start")}>使用 Google 登入</a>{typeof window !== "undefined" && sessionStorage.getItem("closerice_invite") && <p className="hint">登入後會自動加入受邀群組。</p>}{error && <p className="notice error" role="alert">{error}</p>}<nav className="legal-links" aria-label="網站資料"><a href="/closerice/privacy.html">私隱政策</a><a href="/closerice/terms.html">使用條款</a></nav></div></div></main>;
 
   const collection = session.collections.find((item) => item.id === selectedId);
   if (settingsPage) return <><SettingsPage user={session.user} isAdmin={session.isAdmin} collections={session.collections} pendingTransfers={session.pendingTransfers} selectedId={selectedId} onSelect={selectCollection} onSessionChanged={loadSession} onLogout={logout} />{error && <div className="global-notice notice error" role="alert">{error}<button className="icon-button" onClick={() => setError("")} aria-label="關閉">×</button></div>}</>;
 
   return <>
     {error && <div className="global-notice notice error" role="alert">{error}<button className="icon-button" onClick={() => setError("")} aria-label="關閉">×</button></div>}
-    {collection ? <ReviewApp key={collection.id} collection={collection} collections={session.collections} onSelectCollection={selectCollection} user={session.user} labelsLoading={tagData.collectionId !== selectedId} tags={tagData.collectionId === selectedId ? tagData.tags : []} onCreateTag={createTag} onUpdateTag={updateTag} onDeleteTag={deleteTag} /> : <main className="shell account-page"><div className="login-card"><h1>建立第一個食評群組</h1><p>建立後便可邀請家人或同事一起記錄。</p><a className="button primary" href="/closerice/settings/">前往設定</a></div></main>}
+    {collection ? <ReviewApp mobile={mobile} key={collection.id} collection={collection} collections={session.collections} onSelectCollection={selectCollection} user={session.user} labelsLoading={tagData.collectionId !== selectedId} tags={tagData.collectionId === selectedId ? tagData.tags : []} onCreateTag={createTag} onUpdateTag={updateTag} onDeleteTag={deleteTag} /> : <main className="shell account-page"><div className="login-card"><h1>建立第一個食評群組</h1><p>建立後便可邀請家人或同事一起記錄。</p><a className="button primary" href="/closerice/settings/">前往設定</a></div></main>}
   </>;
 }

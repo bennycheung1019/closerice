@@ -15,7 +15,8 @@ export const restaurantIdentityInput = z.object({
   expectedVersion: z.number().int().min(1),
   expectedReviewCount: z.number().int().nonnegative(),
   name: z.string().trim().min(1, "請輸入餐廳名稱。").max(120),
-  district: z.enum(districtValues),
+  // An omitted district preserves the saved value, including legacy blank districts.
+  district: z.enum(districtValues).optional(),
   openriceUrl: restaurantDetailsInput.shape.openriceUrl,
   foodpandaUrl: restaurantDetailsInput.shape.foodpandaUrl,
 }).strict();

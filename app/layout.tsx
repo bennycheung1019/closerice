@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./memory.css";
 
 export const metadata: Metadata = {
   title: "Closerice · 食評筆記",
