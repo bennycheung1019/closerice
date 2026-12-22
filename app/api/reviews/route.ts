@@ -1,10 +1,10 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { personalReviewTags, photos, reviewOpinions, reviews, users, restaurantBranches } from "../../../db/schema";
+import { personalReviewStatus, personalReviewTags, photos, reviewOpinions, reviews, users, restaurantBranches } from "../../../db/schema";
 import { errorResponse, reviewCreateInput, serverError } from "../../../lib/reviews";
 import { getCollectionAccess } from "../../../lib/auth";
 import { validTagIds } from "../../../lib/collection-api";
-import { writePersonalLabels } from "../../../lib/personal-labels";
+import { submissionId } from "../../../lib/submission-id";
 import { ensureRestaurantBranch } from "../../../lib/restaurant-api";
 import { selectedFoodsForOrder } from "../../../lib/food-items";
 
@@ -54,7 +54,14 @@ export async function POST(request: Request) {
     if (!tagIds) return errorResponse("請選擇自己的有效標籤（最多 10 個）。", 400);
     const db = getDb();
     const now = new Date().toISOString();
-    const id = crypto.randomUUID();
+    const id = submissionId(request);
+    if (!id) return errorResponse("紀錄識別碼無效。", 400);
+    if (request.headers.has("X-Submission-Id")) {
+      const found = await db.select({ id: reviews.id }).from(reviews).where(and(
+        eq(reviews.id, id), eq(reviews.createdBy, access.user.id), eq(reviews.collectionId, access.collectionId)
+      )).get();
+      if (found) return Response.json({ id, existing: true });
+    }
     const { comment, score, status, selectedFoods: requestedFoods, ...visit } = parsed.data;
     const selectedFoods = selectedFoodsForOrder(visit.food, requestedFoods);
     if (selectedFoods === undefined) return errorResponse("請從訂單食物中選擇至少一款。", 400);
@@ -62,8 +69,9 @@ export async function POST(request: Request) {
     await db.batch([
       db.insert(reviews).values({ id, ownerId: access.user.id, collectionId: access.collectionId, createdBy: access.user.id, ...visit, restaurantId, comment: "", score: null, createdAt: now, updatedAt: now }),
       db.insert(reviewOpinions).values({ id: crypto.randomUUID(), reviewId: id, authorId: access.user.id, comment, score, selectedFoods: selectedFoods ? JSON.stringify(selectedFoods) : null, createdAt: now, updatedAt: now }),
+      ...(status === "none" ? [] : [db.insert(personalReviewStatus).values({ reviewId: id, userId: access.user.id, status })]),
+      ...(tagIds.length ? [db.insert(personalReviewTags).values(tagIds.map(tagId => ({ reviewId: id, userId: access.user.id, tagId })))] : []),
     ]);
-    if (status !== "none" || tagIds.length) await writePersonalLabels(id, access.user.id, status, tagIds);
     return Response.json({ id }, { status: 201 });
   } catch (error) {
     return serverError(error);

@@ -67,7 +67,8 @@ export function parseReceiptScan(content: string) {
   const data = parsed.data;
   const locationText = clean(data.locationText, 160);
   const restaurant = clean(data.restaurant, 120);
-  const amount = typeof data.amountHKD === "number" ? data.amountHKD : Number(clean(data.amountHKD, 30).replace(/^(?:HK\$|HKD|\$)\s*/i, ""));
+  const price = typeof data.amountHKD === "string" ? clean(data.amountHKD, 30).replace(/^(?:HK\$|HKD|\$)\s*/i, "") : "";
+  const amount = typeof data.amountHKD === "number" ? data.amountHKD : /^\d+(?:\.\d{1,2})?$/.test(price) ? Number(price) : NaN;
 
   return {
     restaurant,

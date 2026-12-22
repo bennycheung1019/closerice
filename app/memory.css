@@ -1,0 +1,448 @@
+/* Shared public pages. Admin and agent guide keep their own surfaces. */
+body:has(.review-app,.settings-page,.account-page){
+  --cream:#faf8f1;--ink:#193b30;--forest:#184837;--muted:#637268;--line:#e4e6da;
+  --lime:#d6f669;--sage:#e7efd8;--blue:#44697a;--paper:#fffefa;
+  background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased
+}
+:is(.review-app,.settings-page,.account-page) :focus-visible{outline:3px solid #527e96;outline-offset:2px}
+.shell:is(.review-app,.settings-page){max-width:1184px;padding-inline:32px}
+.memory-header,.memory-header nav,.memory-header nav a,.meal-controls,.meal-controls>div,.meal-foot,.meal-where,.meal-top,.memory-search,.meal-verdict,.toast{display:flex;align-items:center}
+.memory-header{height:84px;gap:22px}
+.memory-header>a:first-child{flex:none}
+.memory-header img,.welcome .brand-logo{width:174px;mix-blend-mode:multiply}
+.memory-header nav{gap:6px;margin-right:auto}
+.memory-header nav a{padding:10px 17px;gap:7px;min-height:44px;font-weight:650;color:var(--muted);border-radius:14px}
+.memory-header nav a[aria-current],.memory-header nav a:hover{background:var(--sage);color:var(--forest)}
+.memory-header .header-group-select{min-height:44px;min-width:116px;max-width:22vw}
+.memory-header .button.primary,.shell .button.primary{background:var(--lime);color:#1c402b;border:1px solid #c0df57;box-shadow:0 2px 0 #93ac3729}
+.meal-search h1,.settings-page .settings-intro h1{font-size:36px;line-height:1.25;font-weight:800;letter-spacing:-.035em}
+.meal-search .compact-toolbar,.settings-page .settings-intro{box-shadow:none;clip-path:none;background:none}
+.memory-search{flex:1;min-width:0;color:var(--muted);background:white;border:1px solid #d8e0ca;box-shadow:0 3px 8px #34442106;border-radius:16px;padding-left:16px}
+.memory-search svg{flex:none}
+.memory-search:focus-within{outline:2px solid var(--blue)}
+.memory-search input.search{width:100%;padding-left:10px;border:none;background:none;height:50px;outline:none}
+.meal-search .filter-trigger{border:0;background:var(--forest);color:white;border-radius:15px;padding:0 19px;min-height:48px}
+.meal-top{justify-content:space-between}
+.meal-controls h2,.visit-heading{font-size:21px;font-weight:750}
+.meal-controls>div{gap:3px}
+.meal-controls button{padding:0 18px;min-height:44px;color:var(--muted);font-weight:650;font-size:15px;border-radius:24px}
+.meal-controls button[aria-pressed=true]{color:var(--forest);background:var(--lime)}
+.meal-controls button:hover{box-shadow:inset 0 0 0 1px #afc7a6}
+.review-app .restaurant-list{gap:20px}
+.review-app .card,.settings-page .settings-card{box-shadow:0 3px 0 #55542606;border:1px solid var(--line);border-radius:22px;background:var(--paper)}
+.review-app .restaurant-card{position:relative;display:flex;flex-direction:column;transition:border-color .15s}
+.restaurant-card:has(.restaurant-card-button:hover){border-color:#a1b990}
+.restaurant-card .restaurant-card-button{flex:1;height:auto;background:none;padding:21px 23px 12px;gap:8px}
+.restaurant-card .restaurant-card-button:after{content:"";position:absolute;inset:0}
+.restaurant-card:focus-within{outline:2px solid var(--blue)}
+.meal-top strong{font-size:21px;font-weight:760;line-height:1.35;overflow-wrap:anywhere}
+.meal-top svg{color:#6b8267;flex:none}
+.meal-where{gap:5px;color:var(--muted);font-size:14px;line-height:1.5;flex-wrap:wrap}
+.meal-where i{width:3px;height:3px;border-radius:50%;background:#9aab99;margin-inline:4px}
+.meal-where time{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.meal-dish,.meal-verdict>span:last-child>span{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.meal-dish{font-size:17px;line-height:1.5;font-weight:650}
+.meal-verdict{margin-top:12px;align-items:flex-start;gap:9px;color:#495d53;font-size:14px;line-height:1.5}
+.meal-verdict .author-avatar{width:30px;height:30px;flex:0 0 30px;font-size:14px;background:#ddecee;color:#325f6a}
+.meal-verdict b{color:var(--ink);font-size:14px}
+.meal-verdict em{font-weight:720;color:#945800;font-style:normal}
+.meal-verdict em{margin-left:8px;font-size:13px}
+.meal-verdict small{color:var(--blue);font-size:13px}
+.meal-verdict>span:last-child>span{margin-top:3px;font-size:15px}
+.meal-foot{border-top:1px solid var(--line);margin:0 23px;min-height:52px;color:var(--muted);font-size:13px;gap:5px}
+.meal-foot span{margin-right:auto}
+.meal-foot a,.restaurant-profile-info a.restaurant-app-link{position:relative;display:grid;place-items:center;width:44px;height:44px}
+.meal-foot img{width:28px;height:28px;border-radius:8px}
+.restaurant-detail-view .restaurant-detail{max-width:none}
+.restaurant-detail-view .restaurant-detail-head{background:#edf2de;border-color:#dce6cc}
+.restaurant-detail-view .visit-list{grid-template-columns:minmax(0,1fr)}
+.restaurant-detail-view .visit-heading{font-size:20px;font-weight:750}
+.restaurant-detail-view .restaurant-detail-head h1{font-weight:800}
+.visit-list .card-body{padding:24px}
+.visit-list .opinion-item .comment{color:var(--ink);font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+.visit-list .food,.visit-list .opinion-foods,.visit-list .meta,.visit-list .opinion-head strong{overflow-wrap:anywhere}
+.settings-page .settings-intro{padding:22px 0 25px}
+.settings-page .settings-card{padding:26px}
+.settings-page .settings-card h2,.settings-page .settings-card h3{font-weight:720}
+.settings-page :is(.settings-head-button,.member-menu-trigger,.display-name-edit),.review-app :is(.icon-button,.opinion-edit-button,.review-menu-trigger,.restaurant-profile-edit,.rating-step,.tag-choice,.filter-toggle,.tag-manage-trigger){min-height:44px;min-width:44px}
+.shell.account-page .welcome{display:grid;grid-template-columns:1fr 1fr;align-items:center;width:min(970px,100%);max-width:none;gap:5%;text-align:left;padding:6%;border:0;border-radius:36px;background:linear-gradient(115deg,#fffefa 43%,#eaf2d0);box-shadow:0 15px 60px #5743210f}
+.welcome-art{grid-column:2;grid-row:1;width:100%}
+.welcome-copy .brand{justify-content:flex-start}
+.welcome-copy h1{font-size:clamp(36px,4vw,58px);font-weight:800;line-height:1.22;margin:26px 0 16px}
+.welcome-copy p{font-size:16px;line-height:1.75}
+.welcome-copy .button{width:100%;margin-top:20px}
+.toast{gap:9px}
+
+@media(prefers-reduced-motion:reduce){.shell *{animation:none!important;transition:none!important}}
+@media(min-width:900px){
+  .restaurant-detail-view .restaurant-detail{display:grid;grid-template-columns:minmax(300px, .85fr) minmax(0,1.55fr);gap:12px 28px;align-items:start;padding-top:22px}
+  .restaurant-detail-view .restaurant-back{justify-self:start;margin:0}
+  .restaurant-detail-view .restaurant-detail-head{grid-column:1;grid-row:2;position:sticky;top:22px;padding:26px}
+  .restaurant-detail-view .visit-heading{grid-row:1;grid-column:2;margin:0;align-self:center}
+  .restaurant-detail-view .visit-list{grid-column:2;grid-row:2;gap:18px}
+  .settings-page .settings-layout{grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr)}
+}
+@media(max-width:899px){
+  .shell:is(.review-app,.settings-page){padding-inline:20px}
+  .memory-header{gap:12px}
+  .memory-header nav a{padding-inline:9px}
+  .memory-header img{width:144px}
+  .memory-header .header-group-select{max-width:18vw;min-width:0}
+  .meal-search h1{font-size:30px}
+  .restaurant-card .restaurant-card-button{padding:16px 16px 12px}
+  .meal-foot{margin:0 16px}
+}
+@media(max-width:700px){
+  .shell:is(.review-app,.settings-page){padding-inline:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .memory-header{height:calc(68px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);justify-content:space-between}
+  .memory-header nav,.memory-header .button,.settings-page .memory-header select{display:none}
+  .memory-header .header-group-select{max-width:46vw;font-size:16px}
+  .meal-search h1,.settings-page .settings-intro h1{font-size:25px;font-weight:800}
+  .meal-search .compact-toolbar{margin-top:15px;gap:7px}
+  .memory-search{padding-left:10px;border-radius:13px}
+  .memory-search input.search{padding:8px 5px;height:46px}
+  .memory-search input::placeholder{font-size:14px;color:#69766c}
+  .meal-search .filter-trigger{padding-inline:11px;gap:5px;font-size:14px;border-radius:13px}
+  .meal-controls h2{font-size:18px}
+  .meal-controls button{padding:0 12px;font-size:14px}
+  .review-app .restaurant-list{gap:13px}
+  .restaurant-card .restaurant-card-button{gap:6px}
+  .meal-top strong{font-size:19px}
+  .meal-dish{font-size:16px}
+  .meal-verdict{margin-top:10px}
+  .meal-where{font-size:13px}
+  .meal-where time{font-size:12px}
+  .meal-foot{min-height:47px}
+  .visit-list .card-body,.settings-page .settings-card{padding:16px}
+  .settings-page .settings-intro{padding:10px 0 18px}
+  .shell.account-page .welcome{display:flex;flex-direction:column;align-items:stretch;padding:22px;background:linear-gradient(#edf4d6,#fffefa 48%);text-align:center}
+  .welcome-art{max-width:210px;align-self:center}
+  .welcome-copy .brand{justify-content:center}
+  .welcome-copy h1{margin:18px 0 12px}
+  .review-app .mobile-tabs,.settings-page .mobile-tabs{background:#fffefa}
+}
+@media(max-width:370px){
+ .memory-header img{width:120px}
+ .meal-controls button{padding-inline:10px}
+ .meal-search .filter-trigger>svg,.memory-search>svg{display:none}
+ .meal-foot{gap:2px;font-size:12px}
+}
+.shell.account-page{min-height:100svh;padding-block:28px}
+.review-app .meal-dialog{width:min(920px,100%);background:var(--cream);padding-bottom:0;scroll-padding-bottom:100px}
+.meal-dialog .dialog-head{align-items:center;margin-bottom:16px}
+.meal-dialog .eyebrow{margin:0 0 2px;overflow-wrap:anywhere}
+.meal-dialog h2{font-weight:750}
+.meal-fields,.meal-columns>div,.meal-pair>*,.meal-options details,.meal-core{min-width:0;min-inline-size:0}
+.meal-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+.meal-options{background:var(--paper);border:1px solid var(--line);padding:18px 18px 8px;border-radius:18px;align-self:start}
+.receipt-choices,.meal-mode,.meal-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.receipt-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.receipt-choices button,.meal-mode button,.recents button{background:white;border:1px solid var(--line);border-radius:13px;color:var(--forest);min-height:46px;font-weight:650;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.receipt-choices svg{width:19px;height:19px}
+.receipt-choices button[aria-pressed=true],.meal-mode button[aria-pressed=true]{background:var(--sage);border-color:#aac585}
+.receipt-choices button:hover,.recents button:hover{border-color:#87a564}
+.receipt-entry .hint{margin:10px 0 16px;color:var(--muted)}
+.scan-feedback{margin:0 0 12px;padding:9px 12px;background:#edf4fa;color:#335469;border-radius:10px;line-height:1.55}
+.scan-feedback button{min-height:44px;margin-left:12px;font-weight:700;text-decoration:underline}
+.scan-source{background:#dce9f2;color:#345269;padding:2px 5px;border-radius:6px}
+.meal-dialog .field textarea{min-height:70px}
+.meal-options details{border-top:1px solid var(--line)}
+.meal-options summary{cursor:pointer;min-height:52px;padding:14px 0;font-weight:680;font-size:15px}
+.meal-options details:first-child{border:none}
+.meal-options .hint{overflow-wrap:anywhere}
+.meal-pair input[type=date]{min-width:0;width:100%;appearance:none}
+.meal-pair input[type=date]::-webkit-date-and-time-value{text-align:left}
+.recents{display:flex;gap:6px;flex-wrap:wrap;margin:-7px 0 15px}
+.recents button{font-size:13px;min-height:44px;padding:6px 10px;overflow-wrap:anywhere;color:var(--blue);background:#eaf1f2;border-color:transparent}
+.meal-dialog .save-bar{position:sticky;bottom:0;background:var(--cream);z-index:3}
+.meal-dialog .save-bar .dialog-actions{position:static;padding-block:14px}
+.meal-dialog .save-bar .notice{margin:0}
+.upload-warning{display:flex;flex-wrap:wrap;align-items:center;padding:14px;gap:8px;border:1px solid #e9c388;background:#fff5d9;border-radius:14px;margin:14px 0}
+.upload-warning span{margin-right:auto;overflow-wrap:anywhere}
+.upload-warning small{display:block}
+body:has(.overlay){overflow:hidden}
+@media(max-width:820px){
+  .meal-columns{grid-template-columns:minmax(0,1fr);gap:2px}
+  .meal-options{padding:12px 14px 4px;margin-bottom:18px}
+  .meal-dialog .field{margin-bottom:14px}
+  .receipt-choices{gap:6px}
+  .receipt-choices button{flex-direction:column;font-size:14px;gap:5px;min-height:66px}
+  .meal-pair{gap:8px}
+  .review-app .meal-pair .field input[type=date]{width:100%;max-width:100%;padding-inline:8px}
+  .meal-dialog .meal-pair .location-picker-trigger{padding-inline:9px;gap:2px}
+  .recents button:nth-child(n+3){display:none}
+}
+@media(max-width:700px){
+ .review-app .meal-dialog{height:100%;max-height:100%;padding-top:calc(12px + env(safe-area-inset-top))}
+ .review-app .entry-overlay{top:var(--keyboard-offset,0);height:var(--keyboard-height,calc(100dvh - 71px - env(safe-area-inset-bottom)))}
+ .review-app .meal-dialog .dialog-head{margin-bottom:12px}
+ .meal-dialog .dialog-head .eyebrow{font-size:12px}
+ .review-app .meal-dialog .dialog-head h2{font-size:23px}
+ .meal-dialog .meal-core .field{margin-bottom:14px}
+ .meal-dialog .meal-core .field textarea{min-height:64px}
+ .meal-dialog .meal-pair .location-picker-trigger{font-size:15px}
+ .meal-dialog .meal-pair .location-picker-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .meal-dialog .meal-pair .location-picker-trigger svg{flex:none}
+ .meal-dialog .save-bar .dialog-actions{padding-block:10px}
+ .meal-dialog .rating-input-preview .rating-stars{font-size:28px}
+ .meal-dialog .rating-input-preview{gap:6px}
+}
+@media(max-width:360px){
+ .meal-dialog .meal-pair{grid-template-columns:minmax(0,1fr)}
+ .receipt-choices button{font-size:13px}
+ .recents button{padding-inline:6px}
+}
+.shell [role=dialog]:focus{outline:none}
+.settings-page .settings-profile-name button{min-width:44px;min-height:44px}
+.meal-verdict .author-avatar{min-width:30px;min-height:30px}
+.meal-verdict>span:last-child{overflow-wrap:anywhere;min-width:0;display:-webkit-box;overflow:hidden;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+@media(max-width:370px){
+ .memory-search input::placeholder{font-size:13px}
+ .meal-search .filter-trigger{padding-inline:8px}
+}
+/* Wide screens keep navigation and the active group within reach. */
+.side-profile,.group-switch svg,.detail-nav,.settings-nav .group-switch{display:none}
+.group-switch{position:relative;min-width:0}
+.group-switch select{display:block}
+@media(min-width:1024px){
+  .shell:is(.review-app,.settings-page){--rail:clamp(208px,17vw,254px);--gutter:clamp(24px,2.8vw,48px);max-width:1670px;padding-inline:calc(var(--rail) + var(--gutter)) var(--gutter)}
+  .memory-header{display:flex;position:fixed;z-index:10;inset:0 auto 0 max(0px,(100vw - 1670px)/2);height:100dvh;width:var(--rail);padding:30px 20px 22px;flex-direction:column;align-items:stretch;gap:22px;background:var(--paper);border-right:1px solid var(--line);overflow:auto}
+  .memory-header>a:first-child img{width:100%;max-width:180px}
+  .memory-header nav{margin:0;flex-direction:column;align-items:stretch;gap:8px}
+  .memory-header nav a{gap:13px;padding:14px 16px}
+  .memory-header .button.primary{min-height:49px}
+  .memory-header .group-switch,.side-profile{display:flex;gap:11px;align-items:center}
+  .group-switch svg{display:block;position:absolute;left:12px;pointer-events:none}
+  .memory-header .header-group-select{min-width:0;width:100%;max-width:none;padding-left:40px;background-color:var(--cream);min-height:48px}
+  .side-profile{margin-top:auto;padding-top:20px;border-top:1px solid var(--line)}
+  .side-profile span{font-weight:650;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .side-profile svg{flex:none;margin-left:auto}
+  .memory-header .side-profile :is(b,img){border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;background:var(--sage);width:40px;height:40px}
+  .review-app .restaurant-detail,.settings-page .settings-layout{max-width:1150px;margin:auto}
+  .settings-page .settings-intro{max-width:1150px;margin:auto;padding-top:42px}
+  .settings-page .settings-intro h1{font-size:31px}
+}
+.meal-search{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:26px;background:var(--cream);padding:14px 0;box-shadow:0 -8px 0 8px var(--cream)}
+.meal-search h1{font-size:31px;line-height:1.3;font-weight:800;letter-spacing:-.035em}
+.meal-search .compact-toolbar{flex:1;margin:0;gap:12px;max-width:715px}
+.memory-search{height:52px}
+.memory-search .loading-animation{width:54px;height:54px;margin:-7px 4px 0 0;pointer-events:none}
+.memory-search .loading-logo{filter:drop-shadow(0px 1px 1px #464b292b)}
+.memory-search .loading-logo>path:nth-of-type(2){stroke:#e1e6ca;stroke-width:8px}
+.memory-search .loading-logo *{animation:none}
+.memory-search .loading-logo .loading-happy-mouth{opacity:0}
+.memory-search:focus-within .loading-logo .loading-eyes{animation:loading-blink 1.4s ease-out}
+.meal-controls{display:flex;gap:12px;margin:5px 0 21px}
+.meal-controls button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:15px}
+.meal-controls [aria-label="排序"]{border-left:1px solid #d8dccc;padding-left:12px}
+.meal-controls [aria-label="排序"] button[aria-pressed=true]{background:var(--sage)}
+.meal-controls>span{margin-left:auto;font-weight:600;color:var(--muted);font-size:14px}
+@media(min-width:1024px){.meal-search{margin-top:20px}}
+@media(max-width:1023px){
+  .meal-search{padding-top:8px}
+  .meal-search h1{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+  .meal-search .compact-toolbar{max-width:none}
+}
+@media(max-width:700px){
+  .meal-search{padding:calc(5px + env(safe-area-inset-top)) 0 9px;gap:0}
+  .meal-search .compact-toolbar{gap:8px}
+  .memory-search{height:47px}
+  .memory-search .loading-animation{width:46px;height:46px;margin-top:-4px}
+  .memory-search input.search{height:44px}
+  .meal-controls{justify-content:space-between;gap:2px;margin:0 0 12px}
+  .meal-controls>span{display:none}
+  .meal-controls button{font-size:14px;padding-inline:11px;gap:4px}
+  .meal-controls [aria-label="排序"]{border:0;padding-left:0}
+}
+@media(max-width:385px){
+  .meal-controls button{padding-inline:8px;min-width:44px;font-size:13px}
+  .meal-controls svg{display:none}
+  .memory-search .loading-animation{width:38px;height:38px}
+}
+@media(max-width:355px){.memory-search .loading-animation{display:none}}
+
+/* Restaurant cards */
+.review-app .restaurant-list{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(min-width:1240px){.review-app .restaurant-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.restaurant-card .restaurant-card-button{padding:12px 12px 0;gap:0;justify-content:flex-start}
+.card-lead,.card-facts{display:block;min-width:0}
+.meal-cover{display:block;background:#f0eee5;width:100%;height:clamp(146px,12vw,204px);object-fit:cover;border-radius:15px}
+.card-facts{padding:15px 6px 4px}
+.card-lead:not(:has(img)) .card-facts{padding-top:8px}
+.meal-top{align-items:flex-start;gap:8px}
+.meal-top strong{font-size:20px}
+.branch-score{display:flex;align-items:center;gap:4px;flex:none;font-weight:780;font-size:16px;line-height:1.35;background:#fff0cb;color:#82520c;border-radius:11px;padding:4px 8px}
+.branch-score svg{color:#de920d}
+.meal-where{margin:4px 0 9px;font-size:13px}
+.meal-dish{font-size:15px;line-height:1.5;font-weight:650}
+.meal-verdict{gap:8px;margin:11px 6px 0}
+.meal-verdict em{color:#717768;font-size:13px;font-weight:600}
+.meal-verdict>span:last-child>span{font-size:14px;line-height:1.5;margin-top:1px}
+.meal-verdict small{font-size:12px}
+.meal-verdict:nth-of-type(odd) .author-avatar{background:#fae7c8;color:#946220}
+.restaurant-card-button .restaurant-badges{margin:12px 6px 0}
+.restaurant-card-button .restaurant-tag{padding:3px 9px;font-size:12px}
+.meal-foot{min-height:46px;gap:8px;margin:5px 18px 2px;border:none;font-size:13px;color:#69736a}
+.meal-foot svg{color:#8a9888}
+.meal-foot a{margin-inline:-6px}
+.meal-foot img{width:26px;height:26px}
+@media(max-width:700px){
+  .review-app .restaurant-list{grid-template-columns:minmax(0,1fr);gap:14px}
+  .restaurant-card .restaurant-card-button{padding:15px 15px 0}
+  .card-lead{display:flex;gap:13px}
+  .meal-cover{width:clamp(88px,25vw,126px);height:clamp(90px,26vw,130px);border-radius:14px;flex:none}
+  .card-lead .card-facts,.card-lead:not(:has(img)) .card-facts{flex:1;padding:0}
+  .meal-top strong{font-size:18px}
+  .branch-score{font-size:14px;padding:3px 6px}
+  .branch-score svg{width:13px}
+  .meal-where{margin:4px 0 6px;gap:4px}
+  .meal-dish{font-size:14px}
+  .meal-verdict,.restaurant-card-button .restaurant-badges{margin:12px 0 0}
+  .meal-foot{margin:3px 15px 0}
+}
+@media(max-width:369px){
+ .restaurant-card .restaurant-card-button{padding:12px 12px 0}
+ .meal-top{gap:3px}
+ .meal-top strong{font-size:16px}
+ .branch-score{font-size:13px;gap:2px}
+ .card-lead{gap:9px}
+ .meal-cover{width:76px}
+ .meal-foot{flex-wrap:wrap;column-gap:5px;font-size:12px}
+ .meal-foot{margin-inline:12px}
+}
+
+/* Branch history */
+.branch-stack{min-width:0}
+.restaurant-detail-view .branch-stack .restaurant-detail-head{position:relative;top:auto;margin:0 0 14px;padding:18px}
+.branch-photos{position:relative;border-radius:21px 21px 0 0;overflow:hidden;background:var(--sage)}
+.photo-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.photo-track::-webkit-scrollbar{display:none}
+.photo-track button{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.photo-track img{width:100%;height:clamp(180px,18vw,274px);object-fit:cover}
+.branch-photos>button,.branch-photos>span{position:absolute;color:white;background:#162d24a8;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(8px)}
+.branch-photos>button{border-radius:50%;width:44px;height:44px;top:calc(50% - 22px)}
+.branch-photos>span{font-size:12px;right:12px;bottom:12px;gap:6px;border-radius:20px;padding:4px 10px}
+.slide-prev{left:10px}.slide-next{right:10px}
+.branch-stack .branch-photos+.restaurant-detail-head{border-radius:0 0 20px 20px;border-top:none}
+.branch-dishes{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px 10px;margin-bottom:20px}
+.branch-dishes h2,.dish-row{display:flex;align-items:center;gap:8px;font-weight:750;color:var(--ink)}
+.branch-dishes h2{margin:0 0 8px;font-size:18px}
+.branch-dishes small{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:auto;font-weight:500}
+.dish-row{min-height:46px;font-size:15px;list-style:none;border-top:1px solid var(--line);padding-block:7px}
+.dish-row b{overflow-wrap:anywhere;font-weight:600}
+div.dish-row{padding-right:25px}
+summary.dish-row{cursor:pointer}
+summary.dish-row::-webkit-details-marker{display:none}
+.dish-row svg{flex:none}
+details[open]>.dish-row svg{transform:rotate(180deg)}
+.dish-note{padding:0 10px 8px;background:#eff4e6;border-radius:12px;font-size:14px;margin-bottom:8px;overflow-wrap:anywhere}
+.dish-note button{min-height:44px;font-size:13px;color:var(--blue);margin-left:12px}
+.dish-note span{color:#93580a}
+.more-dishes{color:var(--forest);font-weight:650;width:100%;min-height:44px;font-size:14px}
+.visit-list article{scroll-margin-top:20px}
+@media(min-width:900px){
+ .branch-stack{grid-column:1;grid-row:2}
+ .restaurant-detail-view .restaurant-detail{grid-template-columns:minmax(305px,1fr) minmax(0,1.42fr);gap:14px 24px}
+ .restaurant-detail-view .restaurant-detail-head h1{font-size:25px}
+}
+@media(max-width:899px){
+ .photo-track img{height:clamp(156px,46vw,258px)}
+ .restaurant-detail-view .visit-heading{margin-top:6px}
+}
+/* Source chooser and confirmation */
+.review-app .meal-dialog.is-choosing{width:min(690px,100%);padding-bottom:19px}
+.is-choosing .choice-title{margin:0 0 15px;color:var(--muted);font-size:16px}
+.is-choosing .receipt-choices button{display:flex;flex-direction:column;gap:8px;padding:16px 8px 20px;border-radius:19px;border:1px solid #d8e5cf;background:#e8f2da;font-size:18px}
+.is-choosing .receipt-choices button:nth-child(2){background:#e6f0f3;border-color:#d3e4e9}
+.is-choosing .receipt-choices button:nth-child(3){background:#fff0d6;border-color:#efdfc3}
+.is-choosing .receipt-choices img{width:108px;height:92px;object-fit:contain}
+.is-choosing .receipt-choices svg{display:none}
+.is-choosing .receipt-choices small{display:block;font-weight:450;font-size:14px;margin-top:4px;color:#54665c}
+.is-choosing .receipt-entry .hint{margin:18px 0 5px;font-size:13px}
+.missing-source,.check-date{display:inline-block;padding:1px 6px;border-radius:6px;background:#ffead3;color:#9a461e}
+.meal-core .field:has(.missing-source) :is(input,textarea,.location-picker-trigger){border-color:#c57838;background:#fff8ef}
+.review-app .toast{padding:7px 17px 7px 6px;gap:6px}
+.toast .loading-animation{width:46px;height:46px}
+.toast svg.loading-logo{animation:none}
+.toast .loading-logo *{animation-iteration-count:1;animation-delay:0s;animation-duration:1.4s}
+@media(max-width:700px){
+ .review-app .meal-dialog.is-choosing{width:100%;padding-top:calc(env(safe-area-inset-top) + 20px)}
+ .is-choosing .receipt-choices{grid-template-columns:1fr;gap:12px}
+ .is-choosing .receipt-choices button{flex-direction:row;justify-content:start;padding:15px;gap:14px;text-align:left}
+ .is-choosing .receipt-choices img{width:80px;height:74px}
+ .is-choosing .receipt-choices svg{display:block;margin-left:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ .restaurant-list:not(.skeleton-card),.restaurant-detail,.settings-layout,.meal-columns,.meal-dialog,.branch-dishes details[open] .dish-note{animation:enter-memory .22s ease-out}
+ .rating-input-preview .rating-star-fill{transform-origin:50% 60%;animation:rate-star .24s ease-out}
+ .meal-controls button,.receipt-choices button,.meal-cover{transition:background-color .18s,transform .18s,box-shadow .18s}
+ .meal-controls button:active,.receipt-choices button:active{transform:scale(.96)}
+ .meal-controls button[aria-pressed=true]{animation:select-chip .23s ease-out}
+ .receipt-choices button:hover{transform:translateY(-2px);box-shadow:0 5px 12px #233f2910}
+ @keyframes enter-memory{from{opacity:.4;transform:translateY(7px)}}
+ @keyframes rate-star{0%{transform:scale(.84)}55%{transform:scale(1.17)}}
+ @keyframes select-chip{50%{transform:scale(1.04)}}
+}
+
+/* Phone browsing keeps each branch to a photo and a short summary. */
+@media(max-width:700px){
+  .shell.account-page .welcome{padding:0;overflow:hidden;background:var(--paper);border-radius:28px}
+  .welcome .welcome-art{max-width:none;aspect-ratio:1.8;object-fit:cover}
+  .welcome-copy{padding:24px 20px 20px}
+  .welcome-copy .brand-logo{width:142px}
+  .welcome-copy h1{font-size:clamp(21px,6.9vw,30px);margin:20px 0 10px}
+  .welcome-copy h1 br,.memory-search .loading-animation{display:none}
+  .welcome-copy p:not(.hint,.notice){line-height:1.65;font-size:15px}
+  .mobile-sort{display:flex;align-items:center;position:relative;color:var(--muted)}
+  .meal-controls .mobile-sort svg{display:block;position:absolute;left:3px;pointer-events:none}
+  .meal-controls .mobile-sort select{width:auto;min-height:44px;border:none;border-radius:10px;background-color:transparent;background-position:right 1px center;padding:0 22px 0 25px;font-size:14px;font-weight:500;color:inherit;cursor:pointer}
+  .meal-controls button{font-weight:500}
+  .meal-controls button[aria-pressed=true]{font-weight:700}
+  .mobile-intro{position:relative;display:flex;align-items:center;gap:14px;border-radius:19px;margin-bottom:18px;overflow:hidden;background:#f5eadc}
+  .mobile-intro img{width:min(34%,148px);height:96px;align-self:stretch;min-height:92px;object-fit:cover;object-position:43% center}
+  .mobile-intro div{padding:12px 18px 12px 0}
+  .mobile-intro strong{display:block;margin:0 17px 4px 0;font-size:16px}
+  .mobile-intro p{font-size:14px;line-height:1.55;color:#566354;margin:0;text-wrap:balance}
+  .mobile-intro button{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;color:#59675e}
+  .review-app .restaurant-list{gap:16px}
+  .review-app .restaurant-card{border:0;border-radius:22px;box-shadow:0 3px 14px #46341b0a;background:white}
+  .restaurant-card .restaurant-card-button{padding:14px}
+  .card-lead{gap:15px;align-items:center}
+  .meal-cover{width:clamp(90px,27vw,132px);height:auto;aspect-ratio:.94;object-fit:cover;border-radius:16px}
+  .meal-top{align-items:baseline}
+  .meal-top strong{font-size:18px;line-height:1.35}
+  .branch-score{padding:0;background:none;color:#985e14;gap:3px;font-size:15px}
+  .branch-score svg{width:15px;align-self:center}
+  .meal-where{margin:5px 0 7px;gap:4px;color:#647569;font-weight:400}
+  .meal-dish{font-weight:450;color:#42554c;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+  .card-people{display:flex;align-items:center;gap:6px;margin-top:10px}
+  .card-people .restaurant-contributor-avatars{margin-left:auto}
+  .restaurant-contributor-avatars .author-avatar{background:#dcedee;color:#315e6b;font-weight:600;width:28px;height:28px;flex-basis:28px;margin-left:-6px}
+  .restaurant-contributor-avatars .author-avatar:nth-child(even){background:#fae7c8;color:#865a16}
+  .card-people .restaurant-badges{margin:0;min-width:0}
+  .card-people .restaurant-tag{font-weight:550;padding:3px 9px;max-width:100%}
+  .branch-dishes{padding:0 16px;margin-bottom:20px;border:0;border-radius:16px;background:white}
+  .branch-dishes h2{margin:0}
+  .branch-dishes h2 button{display:flex;width:100%;min-height:56px;align-items:center;gap:9px;font-size:16px;font-weight:650}
+  .branch-dishes h2 [aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+  .is-choosing .choice-title{margin:6px 0 20px}
+  .is-choosing .receipt-choices{gap:16px}
+  .is-choosing .receipt-choices button{border:0;padding:17px 18px;gap:16px;border-radius:22px}
+  .is-choosing .receipt-choices img{width:78px;height:78px;flex:none}
+  .is-choosing .receipt-choices button[aria-pressed=true]{box-shadow:0 0 0 2px var(--forest)}
+  .review-app .empty img{min-height:0;max-height:unset;aspect-ratio:1.8;height:auto}
+  .review-app .empty{background:#fffefa}
+  .review-app .empty-copy{padding:24px}
+}
+@media(max-width:355px){
+  .card-lead{gap:11px}
+  .meal-cover{width:78px;aspect-ratio:.86}
+  .restaurant-card .restaurant-card-button{padding:12px}
+  .meal-top strong{font-size:16px}
+  .meal-dish{font-size:14px}
+  .mobile-intro{gap:10px}
+  .mobile-intro p{font-size:13px}
+  .mobile-intro img{width:31%}
+  .is-choosing .receipt-choices button{padding:13px;gap:10px}
+  .is-choosing .receipt-choices img{width:62px;height:62px}
+}

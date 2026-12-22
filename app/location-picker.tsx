@@ -1,5 +1,6 @@
 "use client";
 
+import { dialogFocus } from "./dialog-focus";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, Search, X } from "lucide-react";
@@ -33,7 +34,7 @@ export default function LocationPicker({ value, recent, onChange, allowAll = fal
   function close() {
     setQuery("");
     setOpen(false);
-    requestAnimationFrame(() => trigger.current?.focus());
+    trigger.current?.focus({ preventScroll: true });
   }
 
   function choose(next: string) {
@@ -43,7 +44,7 @@ export default function LocationPicker({ value, recent, onChange, allowAll = fal
 
   return <>
     <button ref={trigger} type="button" className={`location-picker-trigger ${value ? "" : "is-placeholder"}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><span>{display}</span><Search size={18} aria-hidden="true" /></button>
-    {open && createPortal(<div className="overlay location-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}><section className="location-dialog" role="dialog" aria-modal="true" aria-labelledby="location-picker-title" onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
+    {open && createPortal(<div className="overlay location-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}><section className="location-dialog" ref={dialogFocus} role="dialog" aria-modal="true" aria-labelledby="location-picker-title" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }}>
       <div className="location-dialog-head"><button type="button" className="location-back" onClick={close} aria-label="返回"><ArrowLeft size={20} aria-hidden="true" /></button><h2 id="location-picker-title">選擇地點</h2><button type="button" className="location-close" onClick={close} aria-label="關閉地點選擇"><X size={20} aria-hidden="true" /></button></div>
       <div className="location-search"><Search size={18} aria-hidden="true" /><input autoFocus type="search" aria-label="搜尋香港地點" placeholder="搜尋地點，例如佐敦或 Jordan" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
       <div className="location-results">

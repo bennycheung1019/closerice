@@ -29,3 +29,14 @@ export function restaurantReference(profile: ReferenceFields | null) {
   if (profile?.foodpandaUrl && foodpandaRestaurantUrl(profile.foodpandaUrl)) return { url: profile.foodpandaUrl, provider: "Foodpanda" as const, label: "Foodpanda 餐廳網頁" };
   return null;
 }
+
+export function restaurantLinks(profile?: ReferenceFields | null) {
+  const links = [];
+  if (profile?.openriceUrl && openRiceRestaurantUrl(profile.openriceUrl)) links.push({
+    provider: "OpenRice", label: "OpenRice 餐廳資料", icon: "platforms/openrice-app-icon.jpg", url: profile.openriceUrl,
+  });
+  if (profile?.foodpandaUrl && foodpandaRestaurantUrl(profile.foodpandaUrl)) links.push({
+    provider: "Foodpanda", label: "Foodpanda 餐廳網頁", icon: "platforms/foodpanda-app-icon.jpg", url: profile.foodpandaUrl,
+  });
+  return links;
+}
